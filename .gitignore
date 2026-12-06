@@ -1,3 +1,5 @@
 .DS_Store
 _src/.edge-profile/
 *.log
+_src/.gh-config/
+.gh-config/
