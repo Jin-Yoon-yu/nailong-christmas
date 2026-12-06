@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03110d">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>奶龙圣诞许愿树 · 把心愿点亮</title>
+<meta name="description" content="写下一个词，点亮一棵有奶龙环绕的梦幻圣诞树，再把这份心愿加密送给朋友。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23051713'/%3E%3Cpath d='M32 10l4.9 14.8L52 30l-15.1 5.2L32 50l-4.9-14.8L12 30l15.1-5.2z' fill='%23ffd98c'/%3E%3C/svg%3E">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div class="app" id="app" data-view="landing">
+  <div class="backdrop" aria-hidden="true">
+    <canvas id="sky"></canvas>
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <div class="ground"></div>
+    <div class="grain"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <div class="tree-scene" id="treeScene" aria-hidden="true">
+    <div class="tree-stage" id="treeStage">
+      <div class="tree-parallax">
+        <canvas class="tree-canvas" id="treeCanvas" role="img" aria-label="由环绕飞舞的光粒子汇聚而成的圣诞树"></canvas>
+      </div>
+      <div class="dragons" id="dragonField"></div>
+      <div class="tree-wish-ribbon" id="treeWishRibbon" aria-hidden="true">
+        <svg class="wish-garland-svg" viewBox="0 0 720 1000" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="wishGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fffbe9"/>
+              <stop offset=".36" stop-color="#ffe6a8"/>
+              <stop offset=".7" stop-color="#ffd173"/>
+              <stop offset="1" stop-color="#edb056"/>
+            </linearGradient>
+            <linearGradient id="wishThreadGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffd98c" stop-opacity="0"/>
+              <stop offset=".16" stop-color="#ffd98c" stop-opacity=".55"/>
+              <stop offset=".5" stop-color="#fff0c4" stop-opacity=".8"/>
+              <stop offset=".84" stop-color="#ffd98c" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#ffd98c" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="wishGlass" cx="36%" cy="28%" r="78%">
+              <stop offset="0" stop-color="#1b6d53" stop-opacity=".9"/>
+              <stop offset=".5" stop-color="#0a3c2e" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#031710" stop-opacity=".96"/>
+            </radialGradient>
+            <filter id="wishCharGlow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="2.6" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            <filter id="wishThreadGlow" x="-20%" y="-200%" width="140%" height="500%">
+              <feGaussianBlur stdDeviation="2.4"/>
+            </filter>
+          </defs>
+          <path d="M 130 506 Q 360 456 590 506" fill="none" stroke="rgba(255,222,150,.2)" stroke-width="5" filter="url(#wishThreadGlow)"/>
+          <path d="M 130 506 Q 360 456 590 506" fill="none" stroke="url(#wishThreadGold)" stroke-width="1" stroke-dasharray="1 7" stroke-linecap="round" opacity=".85"/>
+          <g class="wish-garland-lights" fill="#ffe7ab">
+            <circle cx="189" cy="496" r="1.8"/>
+            <circle cx="267" cy="485" r="1.3"/>
+            <circle cx="360" cy="481" r="2.2"/>
+            <circle cx="453" cy="485" r="1.3"/>
+            <circle cx="531" cy="496" r="1.8"/>
+          </g>
+          <g class="wish-ribbon-stars" fill="#ffe6a4">
+            <path d="M130 486 l2.6 7.4 7.4 2.6 -7.4 2.6 -2.6 7.4 -2.6 -7.4 -7.4 -2.6 7.4 -2.6 z"/>
+            <path d="M590 486 l2.6 7.4 7.4 2.6 -7.4 2.6 -2.6 7.4 -2.6 -7.4 -7.4 -2.6 7.4 -2.6 z"/>
+          </g>
+        </svg>
+        <div class="wish-baubles" id="wishBaubles"></div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <section class="landing" id="landing" aria-labelledby="landingTitle">
+    <div class="landing-halo" aria-hidden="true"></div>
+    <div class="landing-inner">
+      <p class="eyebrow reveal d1"><span class="eyebrow-line"></span>CHRISTMAS <span id="yearLabel">2026</span><span class="eyebrow-line"></span></p>
+      <div class="hero-mark reveal d2" aria-hidden="true">
+        <span class="hero-mark-star">✦</span>
+        <span class="hero-mark-line"></span>
+        <span class="hero-mark-text">A LITTLE WISH</span>
+        <span class="hero-mark-line"></span>
+        <span class="hero-mark-star small">✦</span>
+      </div>
+      <h1 class="hero-title reveal d3" id="landingTitle">
+        <span class="hero-title-cn">奶龙圣诞</span>
+        <span class="hero-title-accent">许愿树</span>
+      </h1>
+      <p class="hero-lede reveal d4">写下一个词，<br class="mobile-break">让整棵树为你亮起来。</p>
+
+      <form class="wish-form reveal d5" id="wishForm" novalidate>
+        <label class="sr-only" for="wishInput">输入你的圣诞心愿</label>
+        <div class="wish-entry" id="wishEntry">
+          <span class="entry-spark" aria-hidden="true">✦</span>
+          <input id="wishInput" type="text" maxlength="16" placeholder="输入一个词，比如：平安" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+          <button class="entry-button" id="startBtn" type="submit">
+            <span>点亮圣诞树</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
+          </button>
+        </div>
+        <div class="form-foot">
+          <p class="form-hint" id="formHint">一个词就好 · 最多 16 个字</p>
+          <p class="form-error" id="formError" role="alert" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <form class="home-unlock reveal d6" id="homeUnlockForm" novalidate>
+        <div class="home-unlock-head">
+          <span class="home-unlock-spark" aria-hidden="true">✧</span>
+          <span class="home-unlock-title">朋友发来提取码？</span>
+          <span class="home-unlock-sub">输入 6 位码，打开那棵树</span>
+        </div>
+        <div class="home-unlock-row">
+          <div class="home-otp" id="homeOtp" aria-label="六位提取码">
+            <input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="提取码第 1 位">
+            <input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="提取码第 2 位">
+            <input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="提取码第 3 位">
+            <input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="提取码第 4 位">
+            <input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="提取码第 5 位">
+            <input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="提取码第 6 位">
+          </div>
+          <button class="home-unlock-button" id="homeUnlockBtn" type="submit">
+            <span class="home-unlock-label">打开</span>
+            <span class="home-unlock-spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="home-unlock-error" id="homeUnlockError" role="alert" aria-live="polite"></p>
+        <div class="home-link-row">
+          <button class="home-link-toggle" id="homeLinkToggle" type="button">没有自动识别链接？粘贴朋友的心愿链接</button>
+          <span class="home-unlock-hint">提取码由朋友单独发给你</span>
+        </div>
+        <div class="home-link-wrap" id="homeLinkWrap" hidden>
+          <label class="sr-only" for="homeShareLink">粘贴朋友发来的心愿链接</label>
+          <input id="homeShareLink" type="text" placeholder="粘贴朋友发来的完整心愿链接" autocomplete="off" spellcheck="false" inputmode="url">
+          <button id="homeLinkApply" type="button">识别</button>
+        </div>
+      </form>
+
+      <div class="landing-notes reveal d7">
+        <span>✦</span>
+        <p>每一层，都有大大小小的奶龙<br>替你守着心愿</p>
+        <span>✦</span>
+      </div>
+    </div>
+
+    <div class="landing-dragon" id="landingDragon" aria-hidden="true"></div>
+    <div class="landing-dragon second" id="landingDragon2" aria-hidden="true"></div>
+  </section>
+
+  <section class="experience-ui" id="experienceUI" aria-label="圣诞树操作">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <div class="brand-type">
+          <span class="brand-en">NAILONG WISH TREE</span>
+          <span class="brand-cn">奶龙圣诞许愿树</span>
+        </div>
+      </div>
+      <button class="sound-button" id="soundBtn" type="button" aria-pressed="false" aria-label="打开环境声音">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sound-text">声音</span>
+      </button>
+    </header>
+
+    <div class="stage-footer">
+      <div class="wish-chip" id="wishChip">
+        <span class="wish-chip-label">圣诞心愿</span>
+        <strong class="wish-chip-word">「<span id="wishWord">平安</span>」</strong>
+        <span class="friend-badge" id="friendBadge">来自朋友</span>
+      </div>
+      <div class="controls">
+        <button class="button button-ghost" id="restartBtn" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 6.5A7 7 0 1 0 17 10M15.5 3v3.8h-3.8"/></svg>
+          <span id="restartLabel">重新再来</span>
+        </button>
+        <button class="button button-gold" id="shareBtn" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.8 11.2l4.4 2.4M12.2 6.4L7.8 8.8M6 8.2a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8ZM14 4a2.4 2.4 0 1 1 0 4.8A2.4 2.4 0 0 1 14 4ZM14 11.2a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8Z"/></svg>
+          <span>分享给朋友</span>
+        </button>
+      </div>
+      <p class="stage-note">愿你的心愿，被整片星空听见</p>
+    </div>
+  </section>
+
+  <section class="celebration" id="celebration" aria-live="polite" aria-hidden="true">
+    <div class="xixi-field" id="xixiField" aria-hidden="true"></div>
+    <div class="celebration-core">
+      <p class="celebration-kicker">MERRY CHRISTMAS</p>
+      <h2 class="merry-title">圣诞快乐</h2>
+      <p class="celebration-wish">「<span id="celebrationWord">平安</span>」</p>
+      <div class="celebration-stars" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
+    </div>
+    <div class="celebration-flash" aria-hidden="true"></div>
+  </section>
+
+  <section class="gate" id="gate" aria-labelledby="gateTitle" aria-hidden="true">
+    <div class="gate-bg" aria-hidden="true"></div>
+    <div class="gate-card" id="gateCard">
+      <div class="gate-ornament" aria-hidden="true">
+        <span class="gate-orbit"></span>
+        <span class="gate-star">✦</span>
+      </div>
+      <p class="kicker">A WISH, SEALED FOR YOU</p>
+      <h2 class="gate-title" id="gateTitle">朋友为你<br><em>留了一棵圣诞树</em></h2>
+      <p class="gate-copy">输入提取码，<br>让这份心愿亮起来。</p>
+
+      <form class="code-form" id="codeForm" novalidate>
+        <fieldset class="otp" id="otp" aria-label="六位提取码">
+          <input type="text" inputmode="text" maxlength="1" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" aria-label="提取码第 1 位">
+          <input type="text" inputmode="text" maxlength="1" autocapitalize="characters" spellcheck="false" aria-label="提取码第 2 位">
+          <input type="text" inputmode="text" maxlength="1" autocapitalize="characters" spellcheck="false" aria-label="提取码第 3 位">
+          <input type="text" inputmode="text" maxlength="1" autocapitalize="characters" spellcheck="false" aria-label="提取码第 4 位">
+          <input type="text" inputmode="text" maxlength="1" autocapitalize="characters" spellcheck="false" aria-label="提取码第 5 位">
+          <input type="text" inputmode="text" maxlength="1" autocapitalize="characters" spellcheck="false" aria-label="提取码第 6 位">
+        </fieldset>
+        <p class="gate-error" id="gateError" role="alert" aria-live="polite"></p>
+        <button class="button button-gold gate-submit" id="unlockBtn" type="submit">
+          <span class="unlock-label">点亮心愿</span>
+          <span class="unlock-spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+      <p class="gate-hint">提取码由朋友单独发给你</p>
+      <button class="text-link" id="gateHomeBtn" type="button">我也要许一个愿 <span>→</span></button>
+    </div>
+  </section>
+
+  <section class="modal" id="shareModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <button class="modal-close" type="button" aria-label="关闭分享窗口" data-close-modal>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+      <div class="modal-heading">
+        <span class="modal-star" aria-hidden="true">✦</span>
+        <p class="kicker">PASS THE WISH ON</p>
+        <h2 id="shareTitle">把「<span id="shareWord">平安</span>」的<br>圣诞树送给朋友</h2>
+        <p class="modal-lede">生成一个专属提取码。朋友打开链接、输入提取码，才能看见这份心愿。</p>
+      </div>
+
+      <div class="share-loading" id="shareLoading" aria-live="polite">
+        <span class="loading-orbit" aria-hidden="true"></span>
+        <span>正在把心愿封进星光里…</span>
+      </div>
+
+      <div class="share-content" id="shareContent" hidden>
+        <div class="field-block">
+          <div class="field-head">
+            <label for="shareLink">心愿链接</label>
+            <span class="field-meta">LINK</span>
+          </div>
+          <div class="copy-row">
+            <input class="link-input" id="shareLink" type="text" readonly>
+            <button class="copy-icon-button" type="button" data-copy="link" aria-label="复制心愿链接">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-7A1.5 1.5 0 0 0 3 5.5v7A1.5 1.5 0 0 0 4.5 14H7"/></svg>
+            </button>
+          </div>
+          <p class="local-warning" id="localWarning" hidden>这是本地预览地址，朋友暂时打不开。部署到线上后，链接会自动变成可分享的网址。</p>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-head">
+            <div>
+              <span class="code-kicker">EXTRACTION CODE</span>
+              <h3>专属提取码</h3>
+            </div>
+            <button class="mini-copy" type="button" data-copy="code">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-7A1.5 1.5 0 0 0 3 5.5v7A1.5 1.5 0 0 0 4.5 14H7"/></svg>
+              复制
+            </button>
+          </div>
+          <div class="code-display" id="shareCode" aria-label="提取码">······</div>
+          <p class="code-note"><span aria-hidden="true">◇</span> 提取码不会写进链接，建议单独发给朋友</p>
+        </div>
+
+        <button class="button button-gold modal-share-close" type="button" data-close-modal>我记住了，去发给他</button>
+      </div>
+      <p class="modal-footnote">链接里的心愿已用提取码保护 · 输入正确提取码才能打开</p>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+</div>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
